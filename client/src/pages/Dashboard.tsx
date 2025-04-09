@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -5,8 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Project } from '@shared/schema';
+import { NewProjectModal } from '@/components/dashboard/NewProjectModal';
 
 const Dashboard = () => {
+  const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
   const { data: projects = [], isLoading } = useQuery<Project[]>({
     queryKey: ['/api/projects'],
   });
@@ -20,7 +23,10 @@ const Dashboard = () => {
             <p className="text-neutral-300">Manage your multi-codebase integration projects</p>
           </div>
           <div className="flex items-center space-x-3 mt-4 md:mt-0">
-            <Button className="bg-primary text-white flex items-center shadow-sm hover:bg-primary-dark">
+            <Button 
+              className="bg-primary text-white flex items-center shadow-sm hover:bg-primary-dark"
+              onClick={() => setIsNewProjectModalOpen(true)}
+            >
               <span className="mdi mdi-plus text-lg mr-1"></span>
               New Project
             </Button>
@@ -133,7 +139,12 @@ const Dashboard = () => {
           ) : (
             <div className="p-8 text-center">
               <p className="text-neutral-300 mb-4">No projects found</p>
-              <Button className="bg-primary text-white">Create Your First Project</Button>
+              <Button 
+                className="bg-primary text-white"
+                onClick={() => setIsNewProjectModalOpen(true)}
+              >
+                Create Your First Project
+              </Button>
             </div>
           )}
         </CardContent>
@@ -191,6 +202,12 @@ const Dashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* New Project Modal */}
+      <NewProjectModal 
+        open={isNewProjectModalOpen} 
+        onOpenChange={setIsNewProjectModalOpen} 
+      />
     </div>
   );
 };

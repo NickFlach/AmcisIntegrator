@@ -564,8 +564,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteProject(id: number): Promise<boolean> {
-    const result = await db.delete(projects).where(eq(projects.id, id));
-    return result.count > 0;
+    await db.delete(projects).where(eq(projects.id, id));
+    return true;
   }
 
   // Codebase methods
@@ -593,8 +593,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteCodebase(id: number): Promise<boolean> {
-    const result = await db.delete(codebases).where(eq(codebases.id, id));
-    return result.count > 0;
+    await db.delete(codebases).where(eq(codebases.id, id));
+    return true;
   }
 
   // Conflict methods
@@ -622,8 +622,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteConflict(id: number): Promise<boolean> {
-    const result = await db.delete(conflicts).where(eq(conflicts.id, id));
-    return result.count > 0;
+    await db.delete(conflicts).where(eq(conflicts.id, id));
+    return true;
   }
 
   // Dependency methods
@@ -655,8 +655,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteDependency(id: number): Promise<boolean> {
-    const result = await db.delete(dependencies).where(eq(dependencies.id, id));
-    return result.count > 0;
+    await db.delete(dependencies).where(eq(dependencies.id, id));
+    return true;
   }
 
   // Integration methods
