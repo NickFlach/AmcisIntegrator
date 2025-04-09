@@ -171,10 +171,10 @@ const DependencyAnalysis = ({ projectId }: DependencyAnalysisProps) => {
           
           <div className="p-4 bg-neutral-100 border-t border-neutral-200">
             <Link href={`/dependencies?projectId=${projectId}`}>
-              <a className="text-primary hover:text-primary-dark text-sm flex items-center justify-center">
+              <div className="text-primary hover:text-primary-dark text-sm flex items-center justify-center cursor-pointer">
                 View All Dependencies
                 <span className="mdi mdi-chevron-right ml-1"></span>
-              </a>
+              </div>
             </Link>
           </div>
         </Card>

@@ -13,9 +13,9 @@ const SidebarLink = ({ href, icon, children, badge, isCurrent }: SidebarLinkProp
   return (
     <li>
       <Link href={href}>
-        <a
+        <div
           className={cn(
-            "flex items-center rounded-md px-3 py-2 hover:bg-primary-light/10 hover:text-primary",
+            "flex items-center rounded-md px-3 py-2 hover:bg-primary-light/10 hover:text-primary cursor-pointer",
             isCurrent ? "bg-primary-light/10 text-primary" : "text-neutral-400"
           )}
         >
@@ -26,7 +26,7 @@ const SidebarLink = ({ href, icon, children, badge, isCurrent }: SidebarLinkProp
               {badge}
             </span>
           )}
-        </a>
+        </div>
       </Link>
     </li>
   );

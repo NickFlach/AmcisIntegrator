@@ -4,9 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+import { Project } from '@shared/schema';
 
 const Dashboard = () => {
-  const { data: projects, isLoading } = useQuery({
+  const { data: projects = [], isLoading } = useQuery<Project[]>({
     queryKey: ['/api/projects'],
   });
 
@@ -106,7 +107,7 @@ const Dashboard = () => {
                   <div className="flex flex-col md:flex-row md:items-center justify-between">
                     <div>
                       <Link href={`/projects/${project.id}`}>
-                        <a className="text-lg font-medium text-primary hover:underline">{project.name}</a>
+                        <div className="text-lg font-medium text-primary hover:underline cursor-pointer">{project.name}</div>
                       </Link>
                       <p className="text-sm text-neutral-300 mt-1">{project.description}</p>
                     </div>
@@ -115,7 +116,7 @@ const Dashboard = () => {
                         Active
                       </Badge>
                       <div className="text-xs text-neutral-300">
-                        Last updated: {new Date(project.updatedAt).toLocaleDateString()}
+                        Last updated: {project.updatedAt ? new Date(project.updatedAt).toLocaleDateString() : 'N/A'}
                       </div>
                       <Button 
                         variant="outline" 
