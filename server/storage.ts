@@ -6,6 +6,8 @@ import {
   dependencies, type Dependency, type InsertDependency,
   integrations, type Integration, type InsertIntegration
 } from "@shared/schema";
+import { db } from './db';
+import { and, eq } from 'drizzle-orm';
 
 export interface IStorage {
   // User methods
@@ -520,4 +522,167 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DatabaseStorage implements IStorage {
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  // Project methods
+  async getProject(id: number): Promise<Project | undefined> {
+    const [project] = await db.select().from(projects).where(eq(projects.id, id));
+    return project;
+  }
+
+  async getProjectsByUserId(userId: number): Promise<Project[]> {
+    return await db.select().from(projects).where(eq(projects.userId, userId));
+  }
+
+  async createProject(insertProject: InsertProject): Promise<Project> {
+    const [project] = await db.insert(projects).values(insertProject).returning();
+    return project;
+  }
+
+  async updateProject(id: number, partialProject: Partial<InsertProject>): Promise<Project | undefined> {
+    const [project] = await db
+      .update(projects)
+      .set({ ...partialProject, updatedAt: new Date() })
+      .where(eq(projects.id, id))
+      .returning();
+    return project;
+  }
+
+  async deleteProject(id: number): Promise<boolean> {
+    const result = await db.delete(projects).where(eq(projects.id, id));
+    return result.count > 0;
+  }
+
+  // Codebase methods
+  async getCodebase(id: number): Promise<Codebase | undefined> {
+    const [codebase] = await db.select().from(codebases).where(eq(codebases.id, id));
+    return codebase;
+  }
+
+  async getCodebasesByProjectId(projectId: number): Promise<Codebase[]> {
+    return await db.select().from(codebases).where(eq(codebases.projectId, projectId));
+  }
+
+  async createCodebase(insertCodebase: InsertCodebase): Promise<Codebase> {
+    const [codebase] = await db.insert(codebases).values(insertCodebase).returning();
+    return codebase;
+  }
+
+  async updateCodebase(id: number, partialCodebase: Partial<InsertCodebase>): Promise<Codebase | undefined> {
+    const [codebase] = await db
+      .update(codebases)
+      .set(partialCodebase)
+      .where(eq(codebases.id, id))
+      .returning();
+    return codebase;
+  }
+
+  async deleteCodebase(id: number): Promise<boolean> {
+    const result = await db.delete(codebases).where(eq(codebases.id, id));
+    return result.count > 0;
+  }
+
+  // Conflict methods
+  async getConflict(id: number): Promise<Conflict | undefined> {
+    const [conflict] = await db.select().from(conflicts).where(eq(conflicts.id, id));
+    return conflict;
+  }
+
+  async getConflictsByProjectId(projectId: number): Promise<Conflict[]> {
+    return await db.select().from(conflicts).where(eq(conflicts.projectId, projectId));
+  }
+
+  async createConflict(insertConflict: InsertConflict): Promise<Conflict> {
+    const [conflict] = await db.insert(conflicts).values(insertConflict).returning();
+    return conflict;
+  }
+
+  async updateConflict(id: number, partialConflict: Partial<InsertConflict>): Promise<Conflict | undefined> {
+    const [conflict] = await db
+      .update(conflicts)
+      .set(partialConflict)
+      .where(eq(conflicts.id, id))
+      .returning();
+    return conflict;
+  }
+
+  async deleteConflict(id: number): Promise<boolean> {
+    const result = await db.delete(conflicts).where(eq(conflicts.id, id));
+    return result.count > 0;
+  }
+
+  // Dependency methods
+  async getDependency(id: number): Promise<Dependency | undefined> {
+    const [dependency] = await db.select().from(dependencies).where(eq(dependencies.id, id));
+    return dependency;
+  }
+
+  async getDependenciesByProjectId(projectId: number): Promise<Dependency[]> {
+    return await db.select().from(dependencies).where(eq(dependencies.projectId, projectId));
+  }
+
+  async getDependenciesByCodebaseId(codebaseId: number): Promise<Dependency[]> {
+    return await db.select().from(dependencies).where(eq(dependencies.codebaseId, codebaseId));
+  }
+
+  async createDependency(insertDependency: InsertDependency): Promise<Dependency> {
+    const [dependency] = await db.insert(dependencies).values(insertDependency).returning();
+    return dependency;
+  }
+
+  async updateDependency(id: number, partialDependency: Partial<InsertDependency>): Promise<Dependency | undefined> {
+    const [dependency] = await db
+      .update(dependencies)
+      .set(partialDependency)
+      .where(eq(dependencies.id, id))
+      .returning();
+    return dependency;
+  }
+
+  async deleteDependency(id: number): Promise<boolean> {
+    const result = await db.delete(dependencies).where(eq(dependencies.id, id));
+    return result.count > 0;
+  }
+
+  // Integration methods
+  async getIntegration(id: number): Promise<Integration | undefined> {
+    const [integration] = await db.select().from(integrations).where(eq(integrations.id, id));
+    return integration;
+  }
+
+  async getIntegrationsByProjectId(projectId: number): Promise<Integration[]> {
+    return await db.select().from(integrations).where(eq(integrations.projectId, projectId));
+  }
+
+  async createIntegration(insertIntegration: InsertIntegration): Promise<Integration> {
+    const [integration] = await db.insert(integrations).values(insertIntegration).returning();
+    return integration;
+  }
+
+  async updateIntegration(id: number, partialIntegration: Partial<InsertIntegration>): Promise<Integration | undefined> {
+    const [integration] = await db
+      .update(integrations)
+      .set(partialIntegration)
+      .where(eq(integrations.id, id))
+      .returning();
+    return integration;
+  }
+}
+
+// Use DatabaseStorage instead of MemStorage
+export const storage = new DatabaseStorage();

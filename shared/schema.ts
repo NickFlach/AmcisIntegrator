@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, boolean, jsonb, timestamp } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -105,3 +106,64 @@ export type Codebase = typeof codebases.$inferSelect;
 export type Conflict = typeof conflicts.$inferSelect;
 export type Dependency = typeof dependencies.$inferSelect;
 export type Integration = typeof integrations.$inferSelect;
+
+// Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  projects: many(projects),
+}));
+
+export const projectsRelations = relations(projects, ({ one, many }) => ({
+  user: one(users, {
+    fields: [projects.userId],
+    references: [users.id],
+  }),
+  codebases: many(codebases),
+  conflicts: many(conflicts),
+  dependencies: many(dependencies),
+  integrations: many(integrations),
+}));
+
+export const codebasesRelations = relations(codebases, ({ one, many }) => ({
+  project: one(projects, {
+    fields: [codebases.projectId],
+    references: [projects.id],
+  }),
+  dependencies: many(dependencies),
+  conflictsAsCodebase1: many(conflicts, { relationName: "codebase1" }),
+  conflictsAsCodebase2: many(conflicts, { relationName: "codebase2" }),
+}));
+
+export const conflictsRelations = relations(conflicts, ({ one }) => ({
+  project: one(projects, {
+    fields: [conflicts.projectId],
+    references: [projects.id],
+  }),
+  codebase1: one(codebases, {
+    fields: [conflicts.codebase1Id],
+    references: [codebases.id],
+    relationName: "codebase1",
+  }),
+  codebase2: one(codebases, {
+    fields: [conflicts.codebase2Id],
+    references: [codebases.id],
+    relationName: "codebase2",
+  }),
+}));
+
+export const dependenciesRelations = relations(dependencies, ({ one }) => ({
+  project: one(projects, {
+    fields: [dependencies.projectId],
+    references: [projects.id],
+  }),
+  codebase: one(codebases, {
+    fields: [dependencies.codebaseId],
+    references: [codebases.id],
+  }),
+}));
+
+export const integrationsRelations = relations(integrations, ({ one }) => ({
+  project: one(projects, {
+    fields: [integrations.projectId],
+    references: [projects.id],
+  }),
+}));
